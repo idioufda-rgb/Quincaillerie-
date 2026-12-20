@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/*
+  Palette « quincaillerie »
+  acier   : navigation, titres
+  bleu    : actions (couleur d'origine de l'application)
+  jaune   : réservé à la touche Caisse et aux montants à encaisser
+  beton   : fond de l'application
+*/
+@theme {
+  --color-acier: #16294a;
+  --color-acier-clair: #24406e;
+  --color-bleu: #1d4fb8;
+  --color-bleu-fonce: #173f94;
+  --color-bleu-pale: #e8eefb;
+  --color-jaune: #f2b705;
+  --color-jaune-pale: #fff5d1;
+  --color-beton: #eef0ee;
+  --color-encre: #1a2030;
+  --color-gris: #5e6676;
+  --color-trait: #d9dde3;
+  --color-ok: #1e7b45;
+  --color-ok-pale: #e3f3ea;
+  --color-alerte: #a35f00;
+  --color-alerte-pale: #fdf0d9;
+  --color-danger: #b8322a;
+  --color-danger-pale: #fbe6e4;
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-beton);
+  color: var(--color-encre);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Montants et quantités alignés en colonne */
+.chiffres {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-bleu);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Impression des factures : on n'imprime que la zone .facture */
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .facture {
+    box-shadow: none !important;
+    border: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+}
