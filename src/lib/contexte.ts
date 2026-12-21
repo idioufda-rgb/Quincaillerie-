@@ -15,13 +15,21 @@ export const getContexte = cache(async () => {
   const userId = data?.claims?.sub;
   if (!userId) redirect("/connexion");
 
-  const { data: membre } = await supabase
-    .from("membres")
-    .select("role, boutique:boutiques(*)")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+  const chercherMembre = () =>
+    supabase
+      .from("membres")
+      .select("role, boutique:boutiques(*)")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+  let { data: membre } = await chercherMembre();
+  if (!membre?.boutique) {
+    // Caissier invité par un propriétaire : il rejoint sa boutique automatiquement.
+    const { data: ajoutees } = await supabase.rpc("accepter_invitations");
+    if (ajoutees) ({ data: membre } = await chercherMembre());
+  }
 
   if (!membre?.boutique) redirect("/bienvenue");
 

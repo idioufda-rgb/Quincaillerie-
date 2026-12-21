@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { createClient } from "@/lib/supabase/server";
 import { FormulaireBoutique } from "./formulaire";
@@ -14,6 +13,9 @@ export default async function PageBienvenue() {
 
   const { count } = await supabase.from("membres").select("id", { count: "exact", head: true });
   if ((count ?? 0) > 0) redirect("/");
+  // Caissier invité : rattaché à la boutique du propriétaire, sans créer de boutique.
+  const { data: ajoutees } = await supabase.rpc("accepter_invitations");
+  if (ajoutees) redirect("/");
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
@@ -26,17 +28,10 @@ export default async function PageBienvenue() {
         </p>
         <FormulaireBoutique />
       </div>
-      <div className="mt-4 w-full max-w-md rounded-xl border border-trait bg-white p-5 text-[14px]">
-        <p className="font-semibold text-acier">Vous êtes caissier ?</p>
-        <p className="mt-1 text-gris">
-          Ne créez pas de boutique. Donnez votre adresse{" "}
-          <span className="font-medium text-encre">{String(data.claims.email ?? "")}</span> au propriétaire : il vous ajoute
-          depuis la page Équipe. Ensuite, actualisez cette page.
-        </p>
-        <Link href="/bienvenue" className="mt-3 inline-flex min-h-11 items-center font-semibold text-bleu">
-          J&apos;ai été ajouté, actualiser
-        </Link>
-      </div>
+      <p className="mt-4 max-w-md text-center text-[14px] text-gris">
+        Vous êtes caissier ? Demandez au propriétaire de vous ajouter depuis sa page Équipe avec l&apos;adresse{" "}
+        <span className="font-medium text-encre">{String(data.claims.email ?? "")}</span>, puis rechargez cette page.
+      </p>
     </main>
   );
 }

@@ -18,7 +18,7 @@ L'ancienne version (un seul fichier HTML) est conservée dans [`ancienne-version
 | Clients | Fiches, historique d'achats, montant dû |
 | Dépenses | Saisie, vue par mois et par catégorie |
 | Mouvements | Journal de toutes les entrées et sorties de stock |
-| Équipe | Le propriétaire ajoute des caissiers par e-mail et peut les retirer ; total des ventes par caissier |
+| Équipe | Le propriétaire ajoute un caissier par son e-mail, avant même qu'il ait un compte ; à son inscription, le caissier arrive directement dans la boutique. Retrait d'un membre, total des ventes par caissier |
 | Ma boutique | Logo, nom, coordonnées et mentions affichées sur les factures |
 
 ## Sécurité des données
@@ -43,6 +43,8 @@ L'ancienne version (un seul fichier HTML) est conservée dans [`ancienne-version
    1. [`20261220230000_schema_initial.sql`](supabase/migrations/20261220230000_schema_initial.sql)
    2. [`20261221080000_equipe_logo_paiements.sql`](supabase/migrations/20261221080000_equipe_logo_paiements.sql)
       (caissiers, logo dans Storage, modes de paiement)
+   3. [`20261221193000_invitations_caissiers.sql`](supabase/migrations/20261221193000_invitations_caissiers.sql)
+      (invitations de caissiers)
 3. Dans **Authentication > URL Configuration** :
    - *Site URL* : l'adresse de production (par exemple `https://quincaillerie.vercel.app`)
    - *Redirect URLs* : ajoutez `http://localhost:3000/auth/callback` et `https://VOTRE-DOMAINE/auth/callback`

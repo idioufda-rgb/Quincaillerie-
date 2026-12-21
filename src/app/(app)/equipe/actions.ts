@@ -11,10 +11,19 @@ export async function ajouterCaissier(_: EtatAction, formData: FormData): Promis
   const email = lireTexte(formData.get("email")).toLowerCase();
   if (!email.includes("@")) return { erreur: "Saisissez l'adresse e-mail du caissier." };
 
-  const { error } = await supabase.rpc("ajouter_membre", { p_boutique: boutique.id, p_email: email });
+  const { data, error } = await supabase.rpc("ajouter_membre", { p_boutique: boutique.id, p_email: email });
   if (error) return { erreur: messageErreur(error) };
   revalidatePath("/equipe");
-  return { ok: `${email} fait maintenant partie de l'équipe. Il peut se connecter et ouvrir la caisse.` };
+  return data === "ajoute"
+    ? { ok: `${email} a déjà un compte : il fait maintenant partie de l'équipe.` }
+    : { ok: `Invitation enregistrée. Envoyez le lien de l'application à ${email} : dès qu'il crée son compte avec cette adresse, il arrive dans votre boutique.` };
+}
+
+export async function annulerInvitation(id: string) {
+  const { supabase, boutique, role } = await getContexte();
+  if (role !== "proprietaire") return;
+  await supabase.from("invitations").delete().eq("boutique_id", boutique.id).eq("id", id);
+  revalidatePath("/equipe");
 }
 
 export async function retirerMembre(userId: string) {

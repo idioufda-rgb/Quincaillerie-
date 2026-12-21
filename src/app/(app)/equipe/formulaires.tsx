@@ -2,13 +2,13 @@
 
 import { useActionState, useState } from "react";
 import { Bouton, Champ, Message, Saisie } from "@/components/ui";
-import { ajouterCaissier, retirerMembre } from "./actions";
+import { ajouterCaissier, annulerInvitation, retirerMembre } from "./actions";
 
 export function FormulaireCaissier() {
   const [etat, envoyer, enCours] = useActionState(ajouterCaissier, null);
   return (
     <form action={envoyer} className="space-y-3">
-      <Champ label="E-mail du caissier" aide="Le caissier doit d'abord créer son compte avec cette adresse et la confirmer.">
+      <Champ label="E-mail du caissier" aide="Il pourra créer son compte avec cette adresse, avant ou après votre ajout.">
         <Saisie name="email" type="email" inputMode="email" autoComplete="off" required placeholder="caissier@exemple.sn" />
       </Champ>
       <Message etat={etat} />
@@ -35,6 +35,16 @@ export function BoutonRetirer({ userId, nom }: { userId: string; nom: string }) 
       </Bouton>
       <button type="button" onClick={() => setConfirmer(false)} className="min-h-11 px-2 text-[14px] text-gris">
         Non
+      </button>
+    </form>
+  );
+}
+
+export function BoutonAnnulerInvitation({ id }: { id: string }) {
+  return (
+    <form action={annulerInvitation.bind(null, id)}>
+      <button type="submit" className="min-h-11 px-2 text-[14px] font-medium text-danger">
+        Annuler
       </button>
     </form>
   );
