@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getContexte } from "@/lib/contexte";
+import { nomsUtilisateurs } from "@/lib/equipe";
 import { dateHeure, fcfa, quantite } from "@/lib/format";
 import type { Client, LigneVente, Paiement, Vente } from "@/lib/types";
 import { EtiquetteStatut, Panneau } from "@/components/ui";
@@ -23,6 +24,8 @@ export default async function PageVente(props: PageProps<"/ventes/[id]">) {
   if (!vente) notFound();
 
   const v = vente as Vente & { client: Client | null };
+  const noms = await nomsUtilisateurs(supabase, [v.vendeur_id, ...(paiements ?? []).map((p) => p.created_by)]);
+  const caissier = v.vendeur_id ? (noms.get(v.vendeur_id) ?? "Ancien membre") : null;
   const reste = v.total - v.montant_paye;
   const nomClient = v.client ? `${v.client.prenom} ${v.client.nom}`.trim() : "Client comptoir";
   const annulee = v.statut === "annulee";
@@ -61,13 +64,19 @@ export default async function PageVente(props: PageProps<"/ventes/[id]">) {
         {/* La facture (seule partie imprimée) */}
         <article className="facture rounded-xl border border-trait bg-white p-6">
           <header className="flex flex-wrap items-start justify-between gap-4 border-b border-trait pb-4">
-            <div>
-              <p className="text-[19px] font-bold text-acier">{boutique.nom}</p>
-              <p className="text-[14px] text-gris">
-                {boutique.adresse}
-                {boutique.telephone && <><br />Tél. {boutique.telephone}</>}
-                {boutique.email && <><br />{boutique.email}</>}
-              </p>
+            <div className="flex items-start gap-3">
+              {boutique.logo_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={boutique.logo_url} alt="" width={64} height={64} className="h-16 w-16 shrink-0 object-contain" />
+              )}
+              <div>
+                <p className="text-[19px] font-bold text-acier">{boutique.nom}</p>
+                <p className="text-[14px] text-gris">
+                  {boutique.adresse}
+                  {boutique.telephone && <><br />Tél. {boutique.telephone}</>}
+                  {boutique.email && <><br />{boutique.email}</>}
+                </p>
+              </div>
             </div>
             <div className="text-right">
               <p className="text-[19px] font-bold">Facture {v.numero}</p>
@@ -82,6 +91,13 @@ export default async function PageVente(props: PageProps<"/ventes/[id]">) {
             <span className="text-gris">Client : </span>
             <span className="font-medium">{nomClient}</span>
             {v.client?.telephone && <span className="text-gris">, {v.client.telephone}</span>}
+            {caissier && (
+              <>
+                <br />
+                <span className="text-gris">Caissier : </span>
+                <span className="font-medium">{caissier}</span>
+              </>
+            )}
           </p>
 
           <table className="chiffres w-full text-left text-[14px]">
@@ -165,7 +181,10 @@ export default async function PageVente(props: PageProps<"/ventes/[id]">) {
                   <li key={p.id} className="chiffres flex justify-between gap-3 px-4 py-2.5 text-[14px]">
                     <span>
                       {p.mode}
-                      <span className="block text-[13px] text-gris">{dateHeure(p.created_at)}</span>
+                      <span className="block text-[13px] text-gris">
+                        {dateHeure(p.created_at)}
+                        {p.created_by && <>, par {noms.get(p.created_by) ?? "un ancien membre"}</>}
+                      </span>
                     </span>
                     <span className="font-semibold">{fcfa(p.montant)}</span>
                   </li>

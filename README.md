@@ -12,13 +12,14 @@ L'ancienne version (un seul fichier HTML) est conservée dans [`ancienne-version
 | Écran | Ce qu'on peut faire |
 | --- | --- |
 | Accueil | Ventes, encaissements, dépenses et bénéfice net de la période ; reste à encaisser ; valeur du stock ; alertes de stock ; dernières ventes |
-| Caisse | Recherche (nom, référence, code-barres), panier, prix détail ou gros, remise, client, paiement (Espèces, Wave, Orange Money, Virement, Chèque), monnaie à rendre, vente à crédit |
+| Caisse | Recherche (nom, référence, code-barres), panier, prix détail ou gros, remise, client, paiement (Espèces, Wave, Orange Money, Chèque), monnaie à rendre, vente à crédit |
 | Produits | Catalogue, catégories, référence automatique, prix d'achat / détail / gros, seuil d'alerte, entrées de stock, inventaire, pertes, historique |
-| Ventes | Liste filtrable, facture imprimable, envoi par WhatsApp, encaissement d'un crédit, annulation avec remise en stock |
+| Ventes | Liste filtrable (statut, caissier), caissier affiché sur chaque vente et chaque paiement, facture imprimable avec logo, envoi par WhatsApp, encaissement d'un crédit, annulation avec remise en stock |
 | Clients | Fiches, historique d'achats, montant dû |
 | Dépenses | Saisie, vue par mois et par catégorie |
 | Mouvements | Journal de toutes les entrées et sorties de stock |
-| Ma boutique | Nom, coordonnées et mentions affichées sur les factures |
+| Équipe | Le propriétaire ajoute des caissiers par e-mail et peut les retirer ; total des ventes par caissier |
+| Ma boutique | Logo, nom, coordonnées et mentions affichées sur les factures |
 
 ## Sécurité des données
 
@@ -27,6 +28,9 @@ L'ancienne version (un seul fichier HTML) est conservée dans [`ancienne-version
   `ajouter_paiement`, `annuler_vente`) : le stock, la numérotation des factures et les paiements restent cohérents,
   même avec plusieurs caisses en même temps.
 - Le stock ne peut pas être modifié directement : seul un mouvement de stock le change, et chaque mouvement est tracé.
+- Rôles : le **propriétaire** gère la boutique, l'équipe et les annulations ; un **caissier** vend, encaisse et gère le
+  stock. Chaque vente garde l'identité de la personne qui l'a validée.
+- Les logos sont dans le bucket Storage public `logos`, en écriture pour le seul propriétaire de la boutique.
 - Seule la clé **anon / publishable** est utilisée côté application. Ne mettez jamais la clé `service_role` dans ce projet.
 
 ## Mise en route
@@ -34,9 +38,11 @@ L'ancienne version (un seul fichier HTML) est conservée dans [`ancienne-version
 ### 1. Créer la base Supabase
 
 1. Créez un projet sur [supabase.com](https://supabase.com).
-2. Ouvrez **SQL Editor**, collez tout le contenu de
-   [`supabase/migrations/20261220230000_schema_initial.sql`](supabase/migrations/20261220230000_schema_initial.sql)
-   et cliquez sur **Run**.
+2. Ouvrez **SQL Editor** et exécutez, **dans l'ordre**, chaque fichier de `supabase/migrations/` (collez tout le
+   contenu, puis **Run**) :
+   1. [`20261220230000_schema_initial.sql`](supabase/migrations/20261220230000_schema_initial.sql)
+   2. [`20261221080000_equipe_logo_paiements.sql`](supabase/migrations/20261221080000_equipe_logo_paiements.sql)
+      (caissiers, logo dans Storage, modes de paiement)
 3. Dans **Authentication > URL Configuration** :
    - *Site URL* : l'adresse de production (par exemple `https://quincaillerie.vercel.app`)
    - *Redirect URLs* : ajoutez `http://localhost:3000/auth/callback` et `https://VOTRE-DOMAINE/auth/callback`

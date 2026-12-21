@@ -31,6 +31,8 @@ export async function connexion(_: EtatAction, formData: FormData): Promise<Etat
 export async function inscription(_: EtatAction, formData: FormData): Promise<EtatAction> {
   const password = String(formData.get("password") ?? "");
   if (password.length < 8) return { erreur: "Le mot de passe doit contenir au moins 8 caractères." };
+  if (password !== String(formData.get("confirmation") ?? ""))
+    return { erreur: "Les deux mots de passe ne sont pas identiques." };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({

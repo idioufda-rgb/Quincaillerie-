@@ -3,10 +3,10 @@
 
 export type Role = "proprietaire" | "vendeur";
 export type StatutVente = "payee" | "partielle" | "impayee" | "annulee";
-export type ModePaiement = "Espèces" | "Wave" | "Orange Money" | "Virement" | "Chèque";
+export type ModePaiement = "Espèces" | "Wave" | "Orange Money" | "Chèque";
 export type TypeMouvement = "Stock initial" | "Entrée" | "Vente" | "Inventaire" | "Perte" | "Annulation vente";
 
-export const MODES_PAIEMENT: ModePaiement[] = ["Espèces", "Wave", "Orange Money", "Virement", "Chèque"];
+export const MODES_PAIEMENT: ModePaiement[] = ["Espèces", "Wave", "Orange Money", "Chèque"];
 export const UNITES = ["Pièce", "Carton", "Sac", "Mètre", "m²", "m³", "kg", "Litre", "Tonne", "Barre", "Rouleau"];
 export const CATEGORIES_DEPENSE = ["Loyer", "Transport", "Salaires", "Eau / électricité", "Achat marchandises", "Divers"];
 
@@ -87,6 +87,7 @@ export type Paiement = {
   vente_id: string;
   montant: number;
   mode: ModePaiement;
+  created_by: string | null;
   created_at: string;
 };
 

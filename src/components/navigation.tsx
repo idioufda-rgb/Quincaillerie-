@@ -11,7 +11,17 @@ function actif(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 
-export function Navigation({ nomBoutique }: { nomBoutique: string }) {
+export function Navigation({
+  nomBoutique,
+  logoUrl,
+  utilisateur,
+  role,
+}: {
+  nomBoutique: string;
+  logoUrl: string | null;
+  utilisateur: string;
+  role: string;
+}) {
   const pathname = usePathname();
   const caisseActive = actif(pathname, "/caisse");
 
@@ -20,7 +30,12 @@ export function Navigation({ nomBoutique }: { nomBoutique: string }) {
       {/* Barre latérale (ordinateur, tablette) */}
       <aside className="no-print fixed inset-y-0 left-0 z-20 hidden w-60 flex-col bg-acier text-white lg:flex">
         <div className="flex items-center gap-2.5 px-5 pt-6 pb-5">
-          <Logo taille={30} />
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUrl} alt="" width={34} height={34} className="h-[34px] w-[34px] shrink-0 rounded-md bg-white object-contain p-0.5" />
+          ) : (
+            <Logo taille={30} />
+          )}
           <span className="truncate text-[16px] font-semibold" title={nomBoutique}>
             {nomBoutique}
           </span>
@@ -54,6 +69,12 @@ export function Navigation({ nomBoutique }: { nomBoutique: string }) {
           ))}
         </nav>
 
+        <p className="mx-3 mb-1 border-t border-white/10 px-3 pt-3 text-[13px] leading-snug">
+          <span className="block truncate font-medium text-white/90" title={utilisateur}>
+            {utilisateur}
+          </span>
+          <span className="text-white/60">{role}</span>
+        </p>
         <form action={deconnexion} className="px-3 pb-5">
           <button className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-[15px] text-white/75 hover:bg-acier-clair/60 hover:text-white">
             <LogOut size={19} aria-hidden="true" />

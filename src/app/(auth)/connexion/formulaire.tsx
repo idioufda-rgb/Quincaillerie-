@@ -9,7 +9,18 @@ export function FormulaireConnexion() {
   const [mode, setMode] = useState<"connexion" | "inscription">("connexion");
   const [etatC, actionC, enCoursC] = useActionState(connexion, null);
   const [etatI, actionI, enCoursI] = useActionState(inscription, null);
+  const [erreurLocale, setErreurLocale] = useState<string | null>(null);
   const inscrire = mode === "inscription";
+
+  // Vérifie la confirmation avant l'envoi : en cas d'erreur, le formulaire garde ce qui a été saisi.
+  function verifier(e: React.FormEvent<HTMLFormElement>) {
+    if (!inscrire) return;
+    const f = new FormData(e.currentTarget);
+    if (f.get("password") !== f.get("confirmation")) {
+      e.preventDefault();
+      setErreurLocale("Les deux mots de passe ne sont pas identiques.");
+    } else setErreurLocale(null);
+  }
 
   return (
     <>
@@ -18,7 +29,7 @@ export function FormulaireConnexion() {
         {inscrire ? "Pour gérer le stock et la caisse de votre boutique." : "Accédez à votre espace de gestion."}
       </p>
 
-      <form action={inscrire ? actionI : actionC} className="space-y-4">
+      <form action={inscrire ? actionI : actionC} onSubmit={verifier} className="space-y-4">
         {inscrire && (
           <Champ label="Votre nom">
             <Saisie name="nom_complet" autoComplete="name" required />
@@ -36,8 +47,13 @@ export function FormulaireConnexion() {
             required
           />
         </Champ>
+        {inscrire && (
+          <Champ label="Confirmer le mot de passe" aide="Retapez le même mot de passe.">
+            <Saisie name="confirmation" type="password" autoComplete="new-password" minLength={8} required />
+          </Champ>
+        )}
 
-        <Message etat={inscrire ? etatI : etatC} />
+        <Message etat={erreurLocale ? { erreur: erreurLocale } : inscrire ? etatI : etatC} />
 
         <Bouton type="submit" className="w-full" disabled={enCoursC || enCoursI}>
           {enCoursC || enCoursI ? "Veuillez patienter…" : inscrire ? "Créer mon compte" : "Se connecter"}
@@ -50,7 +66,10 @@ export function FormulaireConnexion() {
             Mot de passe oublié
           </Link>
         )}
-        <button type="button" onClick={() => setMode(inscrire ? "connexion" : "inscription")} className="font-medium text-bleu">
+        <button type="button" onClick={() => {
+            setErreurLocale(null);
+            setMode(inscrire ? "connexion" : "inscription");
+          }} className="font-medium text-bleu">
           {inscrire ? "J'ai déjà un compte" : "Créer un compte"}
         </button>
       </div>
